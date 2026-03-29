@@ -1,0 +1,127 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: bigdata-gateway
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        namespace: public
+      config:
+        server-addr: localhost:8848
+        namespace: public
+        file-extension: yaml
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # 系统服务
+        - id: bigdata-system
+          uri: lb://bigdata-system
+          predicates:
+            - Path=/api/system/**
+          filters:
+            - StripPrefix=2
+
+        # 元数据服务
+        - id: bigdata-metadata
+          uri: lb://bigdata-metadata
+          predicates:
+            - Path=/api/metadata/**
+          filters:
+            - StripPrefix=2
+
+        # 数据采集服务
+        - id: bigdata-collection
+          uri: lb://bigdata-collection
+          predicates:
+            - Path=/api/collection/**
+          filters:
+            - StripPrefix=2
+
+        # 计算服务
+        - id: bigdata-compute
+          uri: lb://bigdata-compute
+          predicates:
+            - Path=/api/compute/**
+          filters:
+            - StripPrefix=2
+
+        # 调度服务
+        - id: bigdata-scheduler
+          uri: lb://bigdata-scheduler
+          predicates:
+            - Path=/api/scheduler/**
+          filters:
+            - StripPrefix=2
+
+        # 数据质量服务
+        - id: bigdata-quality
+          uri: lb://bigdata-quality
+          predicates:
+            - Path=/api/quality/**
+          filters:
+            - StripPrefix=2
+
+        # 监控服务
+        - id: bigdata-monitor
+          uri: lb://bigdata-monitor
+          predicates:
+            - Path=/api/monitor/**
+          filters:
+            - StripPrefix=2
+
+# 安全认证配置
+security:
+  ignore:
+    urls:
+      - /api/system/auth/login
+      - /api/system/auth/captcha
+      - /actuator/**
+      - /doc.html
+      - /webjars/**
+      - /swagger-resources/**
+      - /v3/api-docs/**
+
+# Knife4j 配置
+knife4j:
+  enable: true
+  gateway:
+    enable: true
+    routes:
+      - name: 系统服务
+        service-name: bigdata-system
+        location: /v3/api-docs
+      - name: 元数据服务
+        service-name: bigdata-metadata
+        location: /v3/api-docs
+      - name: 数据采集服务
+        service-name: bigdata-collection
+        location: /v3/api-docs
+      - name: 调度服务
+        service-name: bigdata-scheduler
+        location: /v3/api-docs
+
+# 日志配置
+logging:
+  level:
+    com.bigdata: debug
+    org.springframework.cloud.gateway: debug
+
+# 监控端点
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true

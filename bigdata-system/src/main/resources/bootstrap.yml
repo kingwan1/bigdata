@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: bigdata-system
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: public
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: public
+        file-extension: yaml

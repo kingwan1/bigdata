@@ -1,0 +1,147 @@
+version: '3.8'
+
+services:
+  # ===========================================
+  # MySQL 8.0 数据库
+  # ===========================================
+  mysql:
+    image: mysql:8.0
+    container_name: bigdata-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: bigdata_system
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./bigdata-system/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ===========================================
+  # Redis 缓存
+  # ===========================================
+  redis:
+    image: redis:7-alpine
+    container_name: bigdata-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ===========================================
+  # Nacos 服务注册与配置中心
+  # ===========================================
+  nacos:
+    image: nacos/nacos-server:v2.3.0
+    container_name: bigdata-nacos
+    restart: unless-stopped
+    environment:
+      MODE: standalone
+      SPRING_DATASOURCE_PLATFORM: mysql
+      MYSQL_SERVICE_HOST: mysql
+      MYSQL_SERVICE_PORT: 3306
+      MYSQL_SERVICE_DB_NAME: nacos
+      MYSQL_SERVICE_USER: root
+      MYSQL_SERVICE_PASSWORD: root
+      JVM_XMS: 256m
+      JVM_XMX: 512m
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    volumes:
+      - nacos_data:/home/nacos/logs
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8848/nacos/v1/console/health/readiness"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+
+  # ===========================================
+  # 初始化 Nacos 数据库
+  # ===========================================
+  nacos-init:
+    image: mysql:8.0
+    container_name: bigdata-nacos-init
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./docker/nacos-schema.sql:/docker-entrypoint-initdb.d/nacos-schema.sql:ro
+    command: >
+      bash -c "
+        echo 'Waiting for MySQL to be ready...' &&
+        sleep 5 &&
+        mysql -hmysql -uroot -proot -e 'CREATE DATABASE IF NOT EXISTS nacos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;' &&
+        mysql -hmysql -uroot -proot nacos < /docker-entrypoint-initdb.d/nacos-schema.sql &&
+        echo 'Nacos database initialized!' &&
+        exit 0
+      "
+
+  # ===========================================
+  # 大数据平台 - 网关服务
+  # ===========================================
+  bigdata-gateway:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.gateway
+    container_name: bigdata-gateway
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      NACOS_SERVER_ADDR: nacos:8848
+      MYSQL_HOST: mysql
+      REDIS_HOST: redis
+    depends_on:
+      nacos:
+        condition: service_healthy
+
+  # ===========================================
+  # 大数据平台 - 系统服务
+  # ===========================================
+  bigdata-system:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.system
+    container_name: bigdata-system
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      NACOS_SERVER_ADDR: nacos:8848
+      MYSQL_HOST: mysql
+      REDIS_HOST: redis
+    depends_on:
+      nacos:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  redis_data:
+  nacos_data:
+
+networks:
+  default:
+    name: bigdata-network

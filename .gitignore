@@ -1,0 +1,461 @@
+# ============================================
+# Java Spring Boot 大数据平台项目 .gitignore
+# ============================================
+
+#####################################
+# 构建工具
+#####################################
+
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+
+# Ant
+build/
+ant-build/
+
+#####################################
+# IDE 配置
+#####################################
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Eclipse
+.settings/
+.project
+.classpath
+.factorypath
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# Visual Studio
+.vs/
+
+# Android Studio
+.idea/
+.gradle/
+local.properties
+*.iml
+*.ipr
+
+# Sublime Text
+*.sublime-workspace
+*.sublime-project
+
+#####################################
+# 操作系统文件
+#####################################
+
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+
+#####################################
+# 编译输出和运行时文件
+#####################################
+
+# Java 编译输出
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+
+# 打包输出
+out/
+dist/
+bin/
+gen/
+
+# 运行时文件
+*.pid
+*.seed
+*.pid.lock
+
+#####################################
+# 日志文件
+#####################################
+
+logs/
+*.log
+log/
+*.log.*
+
+# 应用特定日志
+hs_err_pid*
+
+#####################################
+# 敏感信息和配置文件
+#####################################
+
+# 环境变量文件
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 密钥和证书
+secrets/
+keys/
+certificates/
+*.key
+*.p12
+*.jks
+*.pem
+*.crt
+*.cert
+*.pfx
+
+# Spring Boot 本地配置文件（不提交）
+application-local.yml
+application-local.yaml
+application-dev.yml
+application-dev.yaml
+application-test.yml
+application-test.yaml
+application-prod.yml
+application-prod.yaml
+bootstrap-local.yml
+bootstrap-local.yaml
+
+# 注意：以下配置文件应该提交到仓库
+# application.yml
+# bootstrap.yml
+# application-*.example.yml
+
+#####################################
+# 数据库和存储
+#####################################
+
+# 本地数据库文件
+*.db
+*.sqlite
+*.h2.db
+*.mv.db
+derby.log
+
+# Docker 数据卷
+docker/mysql/data/
+docker/redis/data/
+docker/nacos/data/
+docker/**/data/
+
+# 大数据存储文件（临时）
+*.parquet
+*.avro
+*.orc
+*.csv
+*.tsv
+*.jsonl
+*.ndjson
+
+#####################################
+# 大数据平台特定
+#####################################
+
+# Flink
+.flink/
+flink-*.log
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Hadoop/HDFS
+hdfs/
+tmp/
+user/
+
+# Hive
+metastore_db/
+derby.log
+
+# 数据目录
+data/
+tmp/
+temp/
+output/
+checkpoints/
+state/
+snapshots/
+
+# Python缓存（如使用PySpark）
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+#####################################
+# 前端构建（如使用Vue/React）
+#####################################
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store/
+.pnpm-debug.log*
+
+# 包管理器锁定文件（根据需要保留）
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# 前端构建输出
+dist/
+build/
+.ssr-dist/
+
+# Nuxt.js
+.nuxt/
+
+# Next.js
+.next/
+
+# Gatsby
+.cache/
+public
+
+# Vue CLI
+.vuepress/dist
+
+# Angular
+dist/
+
+#####################################
+# 测试相关
+#####################################
+
+# 覆盖率报告
+coverage/
+.nyc_output/
+*.lcov
+*.coverage
+*.coverage.*
+htmlcov/
+.coverage
+
+# 测试缓存
+.pytest_cache/
+.mypy_cache/
+.hypothesis/
+
+#####################################
+# 性能分析和调试
+#####################################
+
+*.hprof
+*.jfr
+*.heapdump
+*.tdump
+
+#####################################
+# Docker 和容器
+#####################################
+
+# Docker 构建文件
+*.tar.gz
+*.tgz
+*.lock
+.dockerignore
+Dockerfile.dev
+
+# Kubernetes
+kubeconfig
+kube/
+.kube/
+
+# 容器编排
+.docker/
+docker-compose.override.yml
+
+#####################################
+# 虚拟化和云
+#####################################
+
+.vagrant/
+*.box
+.virtualenv/
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+
+#####################################
+# 包管理器和依赖
+#####################################
+
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Maven wrapper（保留）
+!.mvn/wrapper/maven-wrapper.jar
+
+# Python包
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Ruby
+.bundle/
+vendor/bundle/
+
+# Go
+vendor/
+
+#####################################
+# 文档和静态站点
+#####################################
+
+_site/
+.sass-cache/
+.jekyll-cache/
+.jekyll-metadata
+
+# Sphinx
+_build/
+
+#####################################
+# 临时文件和备份
+#####################################
+
+# 系统临时文件
+*.swp
+*.swo
+*~
+~$*
+\#*#
+.#*
+*#
+
+# 备份文件
+*.bak
+*.backup
+*.old
+*.orig
+*.rej
+
+# 临时目录
+.temp/
+.cache/
+
+#####################################
+# 编辑器特定
+#####################################
+
+# Vim
+[._]*.s[a-w][a-z]
+[._]s[a-w][a-z]
+*.un~
+Session.vim
+.netrwhist
+
+# Emacs
+*~
+\#*
+.\#*
+/auto-save-list/
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+
+# Micro
+.micro/
+
+# 编辑器历史
+.history/
+.session/
+
+#####################################
+# 其他开发工具
+#####################################
+
+# JetBrains Rider
+.idea/
+*.sln.iml
+
+# Matlab
+*.mex*
+*.mex
+*.fig
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.synctex.gz
+
+# 注意：
+# 1. 此配置针对Java Spring Boot大数据平台项目优化
+# 2. 请根据实际使用的技术栈调整
+# 3. 生产环境配置文件（如application-prod.yml）通常不提交，而是通过配置中心管理
+# 4. 大数据临时文件通常应忽略，但需要根据项目结构确定哪些目录需要保留

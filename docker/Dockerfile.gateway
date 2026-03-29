@@ -1,0 +1,33 @@
+# 大数据平台网关服务 Dockerfile
+FROM eclipse-temurin:17-jdk-alpine as builder
+
+WORKDIR /app
+COPY bigdata-common/common-core/pom.xml ./bigdata-common/common-core/
+COPY bigdata-common/common-redis/pom.xml ./bigdata-common/common-redis/
+COPY bigdata-common/common-security/pom.xml ./bigdata-common/common-security/
+COPY bigdata-common/common-log/pom.xml ./bigdata-common/common-log/
+COPY bigdata-common/common-mybatis/pom.xml ./bigdata-common/common-mybatis/
+COPY bigdata-common/pom.xml ./bigdata-common/
+COPY bigdata-gateway/pom.xml ./bigdata-gateway/
+COPY pom.xml ./
+
+# 复制源码
+COPY bigdata-common/ ./bigdata-common/
+COPY bigdata-gateway/ ./bigdata-gateway/
+
+# 构建
+RUN apk add --no-cache maven && \
+    mvn clean package -DskipTests -pl bigdata-gateway -am
+
+# 运行镜像
+FROM eclipse-temurin:17-jre-alpine
+
+WORKDIR /app
+COPY --from=builder /app/bigdata-gateway/target/*.jar app.jar
+
+ENV TZ=Asia/Shanghai
+ENV JAVA_OPTS="-Xms256m -Xmx512m"
+
+EXPOSE 8080
+
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
